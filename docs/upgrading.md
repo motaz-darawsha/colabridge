@@ -64,10 +64,10 @@ database is the reliable rollback.
 
 ## Node version
 
-`node:sqlite` requires Node 24+. Check with `node --version`. If you use nvm,
-the systemd unit must point at the right binary:
-`ExecStart=/usr/bin/node ...` in the shipped unit. Update it if your Node lives
-elsewhere, then `systemctl daemon-reload`.
+`node:sqlite` requires Node 24+. Check with `node --version`. The shipped unit
+uses `ExecStart=/usr/bin/env node ...`, so it follows the service `PATH`. If
+your Node is outside that `PATH` (some nvm/asdf installs), replace it with the
+absolute binary and run `systemctl daemon-reload`.
 
 ## Zero-downtime upgrades
 

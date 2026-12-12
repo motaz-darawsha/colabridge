@@ -154,7 +154,7 @@ export function loadConfig(env = process.env) {
       requireGpu: bool(env.COLAB_REQUIRE_GPU, true),
       allowCpuFallback: bool(env.COLAB_ALLOW_CPU_FALLBACK, false),
       gpuPreference: list(env.COLAB_GPU_PREFERENCE, ['T4', 'L4', 'A100', 'G4', 'P100', 'V100']),
-      variant: env.COLAB_VARIANT || 'VARIANT_GPU',
+      variant: env.COLAB_VARIANT || '',
       shape: env.COLAB_SHAPE || 'SHAPE_STANDARD',
       exposeDeleteRuntime: bool(env.EXPOSE_DELETE_RUNTIME, false),
     },

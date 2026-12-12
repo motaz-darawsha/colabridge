@@ -66,7 +66,10 @@ export function isRetryableCode(code) {
 export function errorToToolResult(error) {
   const code = error?.code || 'INTERNAL_ERROR';
   const payload = {
+    // `error` is the original field; `code` is the same value under the name
+    // documented in docs/tools.md. Keeping both keeps old clients working.
     error: code,
+    code,
     message: error?.message || 'Unexpected error',
   };
   if (error?.details !== undefined) payload.details = error.details;

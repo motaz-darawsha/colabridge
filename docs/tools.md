@@ -5,7 +5,8 @@ that cache the list keep working, and clients without dynamic discovery still
 see everything.
 
 **Error convention.** A tool failure returns `isError: true` with a JSON payload
-containing `code`, `message` and sometimes `details`. Branch on `code`, not on
+containing `error` and `code` (the same value, kept under both names for
+compatibility), `message`, and sometimes `details`. Branch on `code`, not on
 the message. Transport failures (bad token, bad Host, rate limit) use HTTP
 status codes instead.
 
@@ -21,15 +22,16 @@ rather than starting new work.
 ### `colab_status`
 
 Reports OAuth state, subscription tier, runtimes, GPU availability, eligible
-specs and the gateway's own policy, plus persisted counts.
+specs and the gateway's own policy, plus persisted runtimes.
 
 | Input | Type | Notes |
 | --- | --- | --- |
 | `refresh` | boolean | Query Colab now instead of only local state |
 
-Returns `oauth`, `subscription`, `runtimes`, `gpu_available`,
-`runtime_specs`, `policy` and local counts. Use it first in any new
-conversation.
+Returns `oauth`, `subscription`, `runtimes`, `gpu_runtimes`,
+`runtime_specs`, `persisted_runtimes`, `upstream_error`, `policy` and
+`checked_at` (fields are `undefined` unless `refresh` is true). Use it first in
+a new conversation.
 
 ### `colab_ensure_runtime`
 
@@ -67,18 +69,34 @@ Output shape:
 
 ```json
 {
-  "status": "finished",           // or "running"
+  "status": "completed",          // or "running"
   "execution_id": "…",
+  "runtime": "runtimes/…",
   "session": "runtimes/…/sessions/…",
-  "output": ["…"],
-  "output_truncated": false,
-  "reattach_with": { "execution_id": "…" }
+  "output": { "stdout": "…", "stderr": "" },
+  "is_error": false,
+  "attempts": 1
+}
+```
+
+`output` is the parsed upstream result: an object, array or string depending on
+the tool. While the job is still running the payload is different:
+
+```json
+{
+  "status": "running",
+  "execution_id": "…",
+  "runtime": "runtimes/…",
+  "session": "runtimes/…/sessions/…",
+  "attempts": 1,
+  "reattach_with": "colab_reattach_execution",
+  "message": "Python is still running…"
 }
 ```
 
 If `status` is `running`, call `colab_reattach_execution` with the same
-`execution_id`. Do not submit different code to the same kernel; it returns
-`SESSION_BUSY`.
+`execution_id` — the string in `reattach_with` is the tool name. Do not submit
+different code to the same kernel; it returns `SESSION_BUSY`.
 
 ### `colab_reattach_execution`
 
@@ -90,8 +108,8 @@ client timeout, because the execution row is in SQLite.
 | `execution_id` | UUID v4 | Returned by `colab_execute` |
 | `wait_seconds` | integer 1–590 | Wait budget for this attempt |
 
-If the result is already stored, it is returned from SQLite without calling
-Colab.
+If the result is already stored, it is returned from SQLite with
+`"cached": true` and no call to Colab.
 
 ### `colab_upload_file`
 

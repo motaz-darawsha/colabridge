@@ -94,8 +94,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 | `UPSTREAM_TIMEOUT_MS` | `30000` | Per JSON-RPC request |
 | `UPSTREAM_MAX_CONCURRENCY` | `8` | Local semaphore, 1–64 |
 | `UPSTREAM_RETRY_ATTEMPTS` | `3` | 1–8 |
-| `COLAB_EXECUTE_WAIT_SECONDS` | `50` | 0–589; 0 means 600. Keep below proxy idle timeouts |
-| `COLAB_CREATE_WAIT_SECONDS` | `120` | 5–589 |
+| `COLAB_EXECUTE_WAIT_SECONDS` | `50` | 0–590; 0 means 600. Keep below proxy idle timeouts |
+| `COLAB_CREATE_WAIT_SECONDS` | `120` | 5–590 |
 
 ## Runtime policy
 
@@ -104,8 +104,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 | `COLAB_REQUIRE_GPU` | `true` | Refuse to run without an accelerator |
 | `COLAB_ALLOW_CPU_FALLBACK` | `false` | Set true only if you accept CPU |
 | `COLAB_GPU_PREFERENCE` | `T4,L4,A100,G4,P100,V100` | Ordered |
-| `COLAB_VARIANT` | `VARIANT_GPU` | Requested variant |
-| `COLAB_SHAPE` | `SHAPE_STANDARD` | Requested shape |
+| `COLAB_VARIANT` | empty | Optional variant override; empty derives it from `COLAB_REQUIRE_GPU` |
+| `COLAB_SHAPE` | `SHAPE_STANDARD` | Default shape preference; per-call `shape` wins |
 | `EXPOSE_DELETE_RUNTIME` | `false` | Adds `delete_runtime` to the tool list |
 
 The GPU preference is a preference, not a guarantee. Colab decides what your
@@ -119,7 +119,7 @@ account can actually get; the gateway only picks from specs the upstream marks
 | `RATE_LIMIT_PER_MINUTE` | `120` | Per token |
 | `EXECUTE_RATE_LIMIT_PER_MINUTE` | `20` | Execution and create tools |
 | `MAX_CODE_BYTES` | `1048576` | 1 MB |
-| `AUDIT_RETENTION_DAYS` | `30` | Audit rows pruned after this |
+| `AUDIT_RETENTION_DAYS` | `30` | Audit rows and completed execution rows (including code) are pruned after this |
 
 ## Test-only
 

@@ -306,7 +306,7 @@ export function createHttpApp({ config, db, logger, manager, files, googleAuth, 
     res.type('html').send(
       page(
         'Google account connected',
-        '<p>The Colab gateway now stores an encrypted offline refresh token. You can close this window.</p><p>Verify with <code>curl -s http://127.0.0.1:8787/health/ready</code> on the VPS.</p>',
+        '<p>The Colab gateway now stores an encrypted offline refresh token. You can close this window.</p><p>Verify with <code>curl -s http://127.0.0.1:8787/health/ready</code> on the gateway host.</p>',
       ),
     );
   });

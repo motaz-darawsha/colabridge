@@ -191,7 +191,7 @@ Start with the tutorial for your deployment, then use the reference.
 npm test
 ```
 
-38 integration tests run against an in-process mock of both the Colab MCP
+39 integration tests run against an in-process mock of both the Colab MCP
 server and the runtime file proxy. They cover auth, the static tool surface,
 GPU eligibility (including the ineligible-spec regression), kernel state,
 resumable execution, restart recovery, concurrency leases, runtime loss,

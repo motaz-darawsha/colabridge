@@ -86,9 +86,50 @@ test('delete_runtime is exposed only when explicitly enabled', async () => {
       await initialize(gateway.url);
       const listed = await mcpPost(gateway.url, { jsonrpc: '2.0', id: 8, method: 'tools/list' });
       assert.ok(listed.body.result.tools.some((tool) => tool.name === 'delete_runtime'));
+
+      const ensured = toolJson(await callTool(gateway.url, 'colab_ensure_runtime', {}));
+      const deleted = toolJson(await callTool(gateway.url, 'delete_runtime', { name: ensured.runtime.name }));
+      assert.equal(deleted.deleted, true);
+      assert.equal(mock.state.runtimes.some((runtime) => runtime.name === ensured.runtime.name), false);
     },
     { overrides: { EXPOSE_DELETE_RUNTIME: 'true' } },
   );
+});
+
+test('low-level tools work through the gateway', async () => {
+  await withGateway(async (gateway) => {
+    await initialize(gateway.url);
+
+    const specs = toolJson(await callTool(gateway.url, 'list_runtime_specs'));
+    const t4 = specs.runtimeSpecs.find((spec) => spec.accelerator === 'T4' && spec.eligible === true);
+    assert.ok(t4, 'expected an eligible T4 spec');
+
+    const created = toolJson(
+      await callTool(gateway.url, 'create_runtime', {
+        runtimeSpec: { variant: t4.variant, accelerator: t4.accelerator, shape: t4.shape },
+      }),
+    );
+    assert.equal(created.status, 'ready');
+    const name = created.runtime.name;
+
+    const got = toolJson(await callTool(gateway.url, 'get_runtime', { name }));
+    assert.equal(got.name, name);
+
+    const listed = toolJson(await callTool(gateway.url, 'list_runtimes'));
+    assert.ok(listed.runtimes.some((runtime) => runtime.name === name));
+
+    const session = toolJson(await callTool(gateway.url, 'create_session', { parent: name, purpose: 'low-level' }));
+    const sessions = toolJson(await callTool(gateway.url, 'list_sessions', { parent: name }));
+    assert.ok(sessions.sessions.some((item) => item.name === session.name));
+
+    const execution = toolJson(
+      await callTool(gateway.url, 'execute_code', { session: session.name, code: 'increment()' }),
+    );
+    assert.equal(execution.status, 'completed');
+
+    const deleted = toolJson(await callTool(gateway.url, 'delete_session', { name: session.name }));
+    assert.equal(deleted.deleted, true);
+  });
 });
 
 test('colab_status reads subscription and eligible specs', async () => {

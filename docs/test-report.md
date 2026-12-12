@@ -14,7 +14,7 @@ behind Cloudflare, with the service bound to loopback.
 npm test
 ```
 
-Result: **38 tests, 38 passed, 0 failed** (≈15 s).
+Result: **39 tests, 39 passed, 0 failed** (≈15 s).
 
 The suite runs against an in-process mock of the Colab MCP server and the
 runtime file proxy, including base64 chunked `PUT`, raw `GET` with `Range`, and
@@ -36,6 +36,7 @@ proxy-token rejection.
 | `GOOGLE_REFRESH_TOKEN` import, neutral env names, host derivation | 2 | pass |
 | Upload small/chunked, path traversal, download + SHA-256, overwrite, Range resume, proxy-token refresh, size cap | 7 | pass |
 | Restart reuses runtime/session, running execution survives restart, create requestId resume, missing runtime detection | 4 | pass |
+| Low-level tool flow: create/get/list runtime, session, execute, delete | 1 | pass |
 
 Notable assertions:
 

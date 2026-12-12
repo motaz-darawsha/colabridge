@@ -6,6 +6,27 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Tool error payloads expose `code` alongside the legacy `error` field, matching
+  the documented contract.
+- Removed `MemoryDenyWriteExecute` from the systemd unit; V8's JIT needs
+  writable-executable mappings and Node would fail at startup.
+- The Cloudflare Tunnel example blocks `/admin/*` before the catch-all route;
+  the tunnel connects from loopback and would otherwise pass the app's guard.
+- Completed and failed executions (including stored code) are pruned with
+  `AUDIT_RETENTION_DAYS`; the security documentation now states that code is
+  stored for reattach.
+- Documented real result fields (`completed`, `gpu_runtimes`, `reattach_with`
+  as a tool name) and the real wait limit (590 seconds).
+- `COLAB_VARIANT` and `COLAB_SHAPE` now affect spec selection instead of being
+  ignored; the default variant is empty and derived from `COLAB_REQUIRE_GPU`.
+- `create_session` records its row through the manager instead of SQL in the
+  tool handler.
+- `delete_runtime` returns `{deleted:true}` even when the upstream result is an
+  empty object.
+- The systemd unit uses `/usr/bin/env node` instead of a hardcoded binary path.
+
 ## [1.0.0] - 2026-12-12
 
 ### Added
@@ -31,4 +52,4 @@ All notable changes are documented here. The format follows
 - Docker image, Compose file, systemd unit, nginx and Caddy templates,
   Cloudflare Tunnel example.
 - English and Arabic documentation, plus Spanish and French quick starts.
-- 38 integration tests against a mock Colab MCP server and runtime proxy.
+- 39 integration tests against a mock Colab MCP server and runtime proxy.

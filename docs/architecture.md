@@ -98,11 +98,11 @@ Colab runtime proxy (file transfer)
 - Sessions are named deterministically from runtime + purpose, so creating the
   same purpose twice is idempotent. Before reuse, upstream `list_sessions`
   confirms the session still exists.
-- Each execution gets a UUID v4 `executionId` and a row with a SHA-256 of the
-  code.
+- Each execution gets a UUID v4 `executionId` and a row with the code and its
+  SHA-256. Completed/failed rows are pruned with the audit retention window.
 - A lease row (`session:<name>`) enforces one execution per kernel. A second
   concurrent call gets `SESSION_BUSY` with the active execution ID.
-- A call waits at most `COLAB_EXECUTE_WAIT_SECONDS` (default 50, max 589),
+- A call waits at most `COLAB_EXECUTE_WAIT_SECONDS` (default 50, max 590),
   below typical proxy timeouts. If the code is still running, the tool returns
   `status=running` plus `reattach_with`.
 - `colab_reattach_execution` repeats the identical upstream call with the same
@@ -140,10 +140,9 @@ Colab runtime proxy (file transfer)
 | `runtimes` | known runtimes, spec, status, last use |
 | `runtime_connection` | encrypted runtime proxy URL + token + expiry |
 | `sessions` | runtime sessions and purpose |
-| `executions` | code hash, status, result, attempts, timestamps |
+| `executions` | code, code hash, status, result, attempts, timestamps |
 | `create_requests` | idempotent runtime creation request IDs |
 | `leases` | per-kernel concurrency locks with TTL |
-| `idempotency` | reserved for tool-level idempotency keys |
 | `audit` | tool, status, duration, correlation ID |
 
 WAL mode, `synchronous=NORMAL`, `busy_timeout=5000`, foreign keys on.

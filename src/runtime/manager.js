@@ -336,13 +336,28 @@ export class RuntimeManager {
     }
 
     const specs = await this.listRuntimeSpecs({ correlationId });
+    // COLAB_SHAPE acts as the default shape preference. COLAB_VARIANT is only
+    // applied when set, so an empty value preserves the requireGpu-derived
+    // variant instead of forcing the config default.
+    const effectiveShape = shape || this.config.runtime.shape;
+    const effectiveVariant = variant || this.config.runtime.variant || undefined;
     let effectiveRequireGpu = requireGpu;
-    let spec = this.chooseSpec(specs, { requireGpu, accelerator, variant, shape });
+    let spec = this.chooseSpec(specs, {
+      requireGpu,
+      accelerator,
+      variant: effectiveVariant,
+      shape: effectiveShape,
+    });
 
     if (!spec && requireGpu && allowCpuFallback) {
       this.logger.warn({ correlationId }, 'no eligible GPU spec; explicit CPU fallback policy is enabled');
       effectiveRequireGpu = false;
-      spec = this.chooseSpec(specs, { requireGpu: false, accelerator: undefined, variant: 'VARIANT_CPU', shape });
+      spec = this.chooseSpec(specs, {
+        requireGpu: false,
+        accelerator: undefined,
+        variant: 'VARIANT_CPU',
+        shape: effectiveShape,
+      });
     }
 
     if (!spec) {
@@ -478,6 +493,23 @@ export class RuntimeManager {
     return name;
   }
 
+  /**
+   * Persists a session opened through the low-level create_session tool. The
+   * high-level ensureSession path records its own row because it needs the
+   * purpose and reuse semantics; this keeps tool handlers out of SQL.
+   */
+  recordSession(name, runtimeName, purpose = 'manual') {
+    this.db
+      .prepare(
+        `INSERT INTO sessions(name, runtime_name, session_id, purpose, status, created_at, last_used_at)
+         VALUES(?, ?, ?, ?, 'active', ?, ?)
+         ON CONFLICT(name) DO UPDATE SET status = 'active', last_used_at = excluded.last_used_at`,
+      )
+      .run(name, runtimeName, name.split('/').pop(), purpose, now(), now());
+    this.touchRuntime(runtimeName);
+    return { name };
+  }
+
   async ensureSession(runtimeName, { purpose = 'default', correlationId } = {}) {
     const existing = this.db
       .prepare(
@@ -528,7 +560,8 @@ export class RuntimeManager {
     const res = await this.client.callTool('delete_runtime', { name, allowMissing }, { correlationId });
     if (res.isError) throw toolFailure(res, 'delete_runtime');
     this.markRuntimeMissing(name, 'deleted');
-    return parseToolResult(res.result) ?? { deleted: true, name };
+    const parsed = parseToolResult(res.result);
+    return { deleted: true, name, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
   }
 
   // ---------------------------------------------------------------- execution

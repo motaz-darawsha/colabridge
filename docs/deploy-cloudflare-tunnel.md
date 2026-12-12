@@ -79,9 +79,11 @@ Authorization: Bearer <AUTH_BEARER_TOKENS>
 
 ## Notes
 
-- `/admin/*` is not protected by the tunnel alone; the app still requires a
-  loopback peer, which Cloudflare is not. Admin calls therefore fail through
-  the tunnel by design. Run them on the host.
+- **Block `/admin/*` at the tunnel.** `cloudflared` connects from `127.0.0.1`,
+  so the app's loopback check passes; without the explicit 404 ingress rule in
+  the provided config, `/admin` would be reachable with `ADMIN_TOKEN`. The
+  example config blocks it before the catch-all route. Run admin commands on
+  the host.
 - Cloudflare's proxy has an idle timeout. The default execution wait is 50 s and
   the gateway returns a resumable `executionId` well before it; reattach handles
   the rest.

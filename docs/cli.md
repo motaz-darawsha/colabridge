@@ -8,7 +8,7 @@ non-zero on failure. Run them with `npm run <name>` from the repo.
 | `npm run init` | Creates `.env` with random secrets |
 | `npm start` | Starts the gateway in the foreground |
 | `npm run dev` | Same with `--watch` |
-| `npm test` | 38 integration tests against the mock upstream |
+| `npm test` | 39 integration tests against the mock upstream |
 | `npm run healthcheck` | Calls `/health/ready`, exits non-zero if not ready |
 | `npm run smoke` | MCP client: initialize and list tools; `--call` invokes a tool |
 | `npm run google:authorize` | Browser authorization through the loopback admin endpoint |

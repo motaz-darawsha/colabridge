@@ -61,7 +61,13 @@ async function main() {
   const running = db.prepare(`SELECT execution_id, session_name FROM executions WHERE status = 'running'`).all();
   const pendingCreates = db.prepare(`SELECT request_id FROM create_requests WHERE status = 'pending'`).all();
   const prunedLeases = manager.pruneLeases();
-  db.prepare('DELETE FROM audit WHERE ts < ?').run(now() - config.limits.auditRetentionDays * 86400000);
+  const retentionCutoff = now() - config.limits.auditRetentionDays * 86400000;
+  db.prepare('DELETE FROM audit WHERE ts < ?').run(retentionCutoff);
+  // Executions retain the code needed to reattach a running job. Completed and
+  // failed rows (and their code) are pruned with the audit retention window.
+  const prunedExecutions = db
+    .prepare(`DELETE FROM executions WHERE status IN ('completed', 'failed') AND updated_at < ?`)
+    .run(retentionCutoff).changes;
 
   logger.info(
     {
@@ -73,9 +79,10 @@ async function main() {
       recoverable_executions: running.length,
       pending_creates: pendingCreates.length,
       expired_leases_pruned: prunedLeases,
+      expired_executions_pruned: prunedExecutions,
       previous_startup: getMeta(db, 'last_startup_at_previous'),
     },
-    'starting Colab MCP gateway',
+    'starting Colabridge',
   );
   setMeta(db, 'last_startup_at_previous', startup);
   for (const row of running) {
@@ -97,7 +104,7 @@ async function main() {
 
   logger.info(
     { host: config.host, port: config.port, mcp_path: config.mcpPath, public_url: config.publicBaseUrl + config.mcpPath },
-    'Colab MCP gateway listening',
+    'Colabridge listening',
   );
 
   const shutdown = (signal) => {

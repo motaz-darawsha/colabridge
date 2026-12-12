@@ -23,8 +23,9 @@ reproduction steps and impact. You should get a response within a few days.
 - **OAuth CSRF state and PKCE verifier**: hashed / encrypted, single use,
   10-minute TTL.
 - **Runtime proxy tokens**: encrypted, short-lived (about one hour).
-- **Execution metadata**: code SHA-256, status, output, timestamps. Code itself
-  is not stored.
+- **Executions**: the code string (needed to reattach a running job), its
+  SHA-256, status, output and timestamps. Completed and failed rows, including
+  their code, are pruned after `AUDIT_RETENTION_DAYS` (default 30) at startup.
 - **Audit rows**: tool name, status, duration, correlation ID. No arguments.
 
 ## Secrets you must protect

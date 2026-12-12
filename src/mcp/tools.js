@@ -63,7 +63,7 @@ export function buildMcpServer({ config, db, logger, manager, files, googleAuth,
     { name: 'colabridge', version: '1.0.0', title: 'Colabridge - Google Colab MCP Gateway' },
     {
       instructions:
-        'Persistent Google Colab gateway. Runtimes are reused, GPU is preferred, and CPU is never used silently. Python execution is stateful per session. If colab_execute returns status=running, call colab_reattach_execution with the same execution_id instead of starting new code. File transfer works between approved VPS folders and the Colab runtime; file bytes never pass through tool results.',
+        'Persistent Google Colab gateway. Runtimes are reused, GPU is preferred, and CPU is never used silently. Python execution is stateful per session. If colab_execute returns status=running, call colab_reattach_execution with the same execution_id instead of starting new code. File transfer works between the configured transfer root and the Colab runtime; file bytes never pass through tool results.',
     },
   );
 
@@ -174,12 +174,7 @@ export function buildMcpServer({ config, db, logger, manager, files, googleAuth,
     },
     async ({ parent, sessionId, purpose }) => {
       const name = await manager.createSession(parent, { sessionId, correlationId: corr() });
-      db.prepare(
-        `INSERT INTO sessions(name, runtime_name, session_id, purpose, status, created_at, last_used_at)
-         VALUES(?, ?, ?, ?, 'active', ?, ?)
-         ON CONFLICT(name) DO UPDATE SET status = 'active', last_used_at = excluded.last_used_at`,
-      ).run(name, parent, name.split('/').pop(), purpose || 'manual', now(), now());
-      manager.touchRuntime(parent);
+      manager.recordSession(name, parent, purpose || 'manual');
       return jsonToolResult({ name });
     },
   );
@@ -296,7 +291,7 @@ export function buildMcpServer({ config, db, logger, manager, files, googleAuth,
   register(
     'colab_status',
     {
-      title: 'Colab gateway status',
+      title: 'Colabridge status',
       description:
         'Reports OAuth state, Colab subscription, runtimes, GPU availability, eligible runtime specs, and persisted gateway state. Set refresh=true to call Colab (slower, read-only).',
       inputSchema: z.object({

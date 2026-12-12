@@ -80,8 +80,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 | `UPSTREAM_TIMEOUT_MS` | `30000` | لكل طلب |
 | `UPSTREAM_MAX_CONCURRENCY` | `8` | 1–64 |
 | `UPSTREAM_RETRY_ATTEMPTS` | `3` | 1–8 |
-| `COLAB_EXECUTE_WAIT_SECONDS` | `50` | 0–589، صفر يعني 600 |
-| `COLAB_CREATE_WAIT_SECONDS` | `120` | 5–589 |
+| `COLAB_EXECUTE_WAIT_SECONDS` | `50` | 0–590، صفر يعني 600 |
+| `COLAB_CREATE_WAIT_SECONDS` | `120` | 5–590 |
 
 ## سياسة التشغيل
 
@@ -90,8 +90,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 | `COLAB_REQUIRE_GPU` | `true` | ارفض العمل بدون مسرّع |
 | `COLAB_ALLOW_CPU_FALLBACK` | `false` | فعّله فقط إن قبلت CPU |
 | `COLAB_GPU_PREFERENCE` | `T4,L4,A100,G4,P100,V100` | بالترتيب |
-| `COLAB_VARIANT` | `VARIANT_GPU` | |
-| `COLAB_SHAPE` | `SHAPE_STANDARD` | |
+| `COLAB_VARIANT` | فارغ | تجاوز اختياري؛ الفارغ يشتق النوع من `COLAB_REQUIRE_GPU` |
+| `COLAB_SHAPE` | `SHAPE_STANDARD` | الشكل المفضّل افتراضيًا |
 | `EXPOSE_DELETE_RUNTIME` | `false` | يضيف أداة الحذف |
 
 ## الحدود

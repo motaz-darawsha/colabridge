@@ -11,6 +11,12 @@ tunnel: REPLACE_WITH_TUNNEL_UUID
 credentials-file: /etc/cloudflared/REPLACE_WITH_TUNNEL_UUID.json
 
 ingress:
+  # Admin is loopback-only in the app, and the tunnel makes the peer look like
+  # loopback. Block it at the tunnel as well; the nginx/Caddy templates do the
+  # same for their deployments.
+  - hostname: colab.example.com
+    path: /admin/*
+    service: http_status:404
   - hostname: colab.example.com
     service: http://127.0.0.1:8787
   - service: http_status:404
