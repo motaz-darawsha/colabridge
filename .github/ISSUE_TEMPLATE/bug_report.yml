@@ -1,0 +1,67 @@
+name: Bug report
+description: Report a reproducible problem with Colabridge.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Redact** bearer tokens, Google client secrets,
+        refresh tokens, cookies and account emails before pasting logs.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Deploy with ...
+        2. Call tool ...
+        3. See error ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Colabridge version or commit
+      placeholder: v1.0.0 / main@abc1234
+    validations:
+      required: true
+  - type: dropdown
+    id: deploy
+    attributes:
+      label: Deployment
+      options:
+        - Docker Compose
+        - systemd + nginx
+        - systemd + Caddy
+        - Cloudflare Tunnel
+        - Local (npm start)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS / Node / Docker versions
+      placeholder: Ubuntu 24.04, Node 24.4, Docker 27
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Redact secrets. Include the correlation ID when available.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed all secrets and personal data from this report.
+          required: true
+        - label: I searched existing issues for the same problem.
+          required: true

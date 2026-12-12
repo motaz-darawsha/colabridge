@@ -1,0 +1,58 @@
+{
+  "name": "colabridge",
+  "version": "1.0.0",
+  "description": "Self-hosted MCP gateway for Google Colab: one stable endpoint for Mistral, Claude, Cursor and any MCP client, with Google OAuth, persistent runtimes and file transfer.",
+  "license": "MIT",
+  "author": "Motaz Darawsha",
+  "homepage": "https://github.com/motaz-darawsha/colabridge#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/motaz-darawsha/colabridge.git"
+  },
+  "bugs": {
+    "url": "https://github.com/motaz-darawsha/colabridge/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "google-colab",
+    "colab",
+    "gpu",
+    "oauth",
+    "mistral",
+    "claude",
+    "cursor",
+    "self-hosted"
+  ],
+  "main": "src/index.js",
+  "type": "module",
+  "engines": {
+    "node": ">24.0.0"
+  },
+  "files": [
+    "src/",
+    "scripts/",
+    "docs/",
+    "deploy/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/*.test.js",
+    "init": "node scripts/init.js",
+    "google:token": "node scripts/google-token.js",
+    "google:authorize": "node scripts/google-authorize.js",
+    "smoke": "node scripts/smoke-mcp.js",
+    "healthcheck": "node scripts/healthcheck.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.5.0",
+    "express": "5.3.0",
+    "google-auth-library": "11.4.0",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  }
+}

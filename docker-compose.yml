@@ -1,0 +1,39 @@
+services:
+  colabridge:
+    build: .
+    image: colabridge:local
+    container_name: colabridge
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      # The container must listen on all interfaces; publish only to loopback
+      # unless a reverse proxy in another container needs to reach it.
+      HOST: 0.0.0.0
+      DB_PATH: /data/state.db
+      TRANSFER_ROOT: /data/transfers
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - colabridge-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8787/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  colabridge-data:

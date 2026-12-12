@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: colabridge:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Container starts and answers /health/live
+        run: |
+          docker run -d --name colabridge-ci -p 8787:8787 \
+            -e AUTH_BEARER_TOKENS="ci-bearer-token-0123456789abcdef0123456789abcdef" \
+            -e ADMIN_TOKEN="ci-admin-token-0123456789abcdef0123456789abcdef" \
+            -e CREDENTIAL_ENCRYPTION_KEY="$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))")" \
+            -e REQUIRE_HTTPS=false \
+            colabridge:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8787/health/live >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker logs colabridge-ci
+          exit 1

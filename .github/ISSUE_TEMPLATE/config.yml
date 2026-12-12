@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/motaz-darawsha/colabridge/security/advisories/new
+    about: Report vulnerabilities privately, never in a public issue.
+  - name: Documentation
+    url: https://github.com/motaz-darawsha/colabridge/tree/main/docs
+    about: Setup, deployment, configuration and troubleshooting guides.

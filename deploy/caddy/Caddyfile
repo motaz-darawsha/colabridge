@@ -1,0 +1,27 @@
+# Caddyfile - automatic HTTPS for a domain
+#
+#   COLABRIDGE_DOMAIN=colab.example.com caddy run --config Caddyfile
+#
+# For a private IP without DNS, replace the site address with the IP and add
+# `tls internal`; clients must trust Caddy's local CA.
+
+{$COLABRIDGE_DOMAIN:localhost} {
+	encode zstd gzip
+
+	@admin path /admin/*
+	respond @admin 404
+
+	reverse_proxy 127.0.0.1:8787 {
+		flush_interval -1
+		transport http {
+			read_timeout 660s
+			write_timeout 660s
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+	}
+}
