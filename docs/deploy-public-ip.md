@@ -48,14 +48,22 @@ Check whether your certbot exposes IP support:
 certbot --help all | grep -i ip-address
 ```
 
-If it does:
+If it does, issue through the bootstrap vhost so renewals work while nginx is
+running:
 
 ```bash
-sudo certbot certonly --standalone --ip-address 203.0.113.10
+sudo mkdir -p /var/www/html
+sudo cp deploy/nginx/colabridge-http.conf /etc/nginx/sites-available/colabridge
+sudo sed -i 's/__DOMAIN__/203.0.113.10/g' /etc/nginx/sites-available/colabridge
+sudo ln -sf /etc/nginx/sites-available/colabridge /etc/nginx/sites-enabled/colabridge
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot certonly --webroot -w /var/www/html --ip-address 203.0.113.10
 ```
 
 Certificates for IP addresses are short-lived and must renew frequently; make
-sure the certbot timer is active (`systemctl list-timers | grep certbot`).
+sure the certbot timer is active (`systemctl list-timers | grep certbot`). The
+webroot authenticator is stored in the renewal config, so renewals do not need
+to stop nginx.
 
 If it does not, either upgrade certbot or use a private CA:
 

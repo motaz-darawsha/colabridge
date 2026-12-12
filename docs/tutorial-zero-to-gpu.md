@@ -57,10 +57,19 @@ GOOGLE_CLIENT_SECRET=...
 The app binds `127.0.0.1:8787`. Use the provided nginx template:
 
 ```bash
+# 1. Temporary HTTP vhost so Let's Encrypt can validate the domain.
+sudo mkdir -p /var/www/html
+sudo cp deploy/nginx/colabridge-http.conf /etc/nginx/sites-available/colabridge
+sudo sed -i 's/__DOMAIN__/colab.example.com/g' /etc/nginx/sites-available/colabridge
+sudo ln -sf /etc/nginx/sites-available/colabridge /etc/nginx/sites-enabled/colabridge
+sudo nginx -t && sudo systemctl reload nginx
+
+# 2. Issue the certificate. Renewals keep using webroot.
+sudo certbot certonly --webroot -w /var/www/html -d colab.example.com
+
+# 3. Replace the bootstrap with the TLS vhost.
 sudo cp deploy/nginx/colabridge.conf /etc/nginx/sites-available/colabridge
 sudo sed -i 's/__DOMAIN__/colab.example.com/g' /etc/nginx/sites-available/colabridge
-sudo ln -s /etc/nginx/sites-available/colabridge /etc/nginx/sites-enabled/
-sudo certbot --nginx -d colab.example.com
 sudo nginx -t && sudo systemctl reload nginx
 ```
 

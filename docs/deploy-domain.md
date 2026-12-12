@@ -68,13 +68,26 @@ privileges) and only grants write access to `/var/lib/colabridge`.
 ## 3a. nginx
 
 ```bash
-sudo cp deploy/nginx/colabridge.conf /etc/nginx/sites-available/colabridge
+# 1. Bootstrap HTTP vhost that serves only the ACME challenge.
+sudo mkdir -p /var/www/html
+sudo cp deploy/nginx/colabridge-http.conf /etc/nginx/sites-available/colabridge
 sudo sed -i 's/__DOMAIN__/colab.example.com/g' /etc/nginx/sites-available/colabridge
 sudo ln -sf /etc/nginx/sites-available/colabridge /etc/nginx/sites-enabled/colabridge
-sudo nginx -t
-sudo certbot --nginx -d colab.example.com
-sudo systemctl reload nginx
+sudo nginx -t && sudo systemctl reload nginx
+
+# 2. Issue the certificate with webroot. The renewal config records this
+#    authenticator, so renewals keep working while nginx runs.
+sudo certbot certonly --webroot -w /var/www/html -d colab.example.com
+
+# 3. Swap in the TLS vhost (it keeps the same ACME location for renewals).
+sudo cp deploy/nginx/colabridge.conf /etc/nginx/sites-available/colabridge
+sudo sed -i 's/__DOMAIN__/colab.example.com/g' /etc/nginx/sites-available/colabridge
+sudo nginx -t && sudo systemctl reload nginx
 ```
+
+The bootstrap block only claims `server_name colab.example.com`, so other
+vhosts keep serving. If this host has no certificate yet, the full TLS vhost
+cannot pass `nginx -t`; that is why the two-step swap exists.
 
 The template:
 
