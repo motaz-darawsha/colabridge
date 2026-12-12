@@ -80,6 +80,39 @@ Not provided. A restart drops in-flight streaming responses, but:
 For a maintenance window, stop new tool calls first, wait for
 `/admin/status` to show no `running_executions`, then restart.
 
+## Renaming an existing `colab-mcp` install
+
+Releases before the rename used `colab-mcp` paths and service names. Nothing
+has to change: the binary reads `/etc/colab-mcp/colab-mcp.env`, decrypts the
+legacy AAD and accepts `MISTRAL_BEARER_TOKENS`. When you want the new layout:
+
+```bash
+sudo systemctl stop colab-mcp
+sudo systemctl disable colab-mcp
+
+sudo cp -a /opt/colab-mcp /opt/colabridge
+sudo cp /etc/colab-mcp/colab-mcp.env /etc/colabridge/colabridge.env
+sudo chown root:colabridge /etc/colabridge/colabridge.env
+sudo chmod 640 /etc/colabridge/colabridge.env
+sudo cp /opt/colabridge/deploy/systemd/colabridge.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now colabridge
+```
+
+Keep `DB_PATH` pointing at the old database or copy it to the new location. The
+first successful token read migrates the encryption context in place. The old
+nginx vhost still proxies to `127.0.0.1:8787`, so no proxy change is needed.
+
+Verify before removing the old copy:
+
+```bash
+sudo systemctl is-active colabridge
+sudo ENV_FILE=/etc/colabridge/colabridge.env npm run healthcheck
+sudo ENV_FILE=/etc/colabridge/colabridge.env npm run smoke
+```
+
+Rollback is `systemctl enable --now colab-mcp` after disabling `colabridge`.
+
 ## Versioning
 
 Semantic versioning:
