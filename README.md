@@ -9,6 +9,9 @@
 One stable HTTPS endpoint. Real GPUs. Persistent kernels. Google OAuth handled
 for you. Works with Mistral, Claude, Cursor, VS Code, or any MCP client.
 
+[![CI](https://github.com/motaz-darawsha/colabridge/actions/workflows/ci.yml/badge.svg)](https://github.com/motaz-darawsha/colabridge/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 [Quick start](#quick-start) · [Deployment](#choose-your-deployment) · [Tools](#the-mcp-surface) · [Docs](#documentation) · [العربية](docs/ar/README.md)
 
 </div>
