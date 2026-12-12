@@ -45,7 +45,7 @@ Docker is supported).
 | Long Python jobs die at the proxy timeout | Returns a resumable `executionId`; `colab_reattach_execution` waits again |
 | A restart loses everything | Runtimes, sessions, executions and their state live in SQLite and recover on boot |
 | Clients that lack dynamic tool discovery break | Exposes a fixed, versioned 15-tool surface |
-| File transfer is hand-rolled and corrupts | Uses the official runtime proxy with chunking, Range resume and SHA-256 verification |
+| File transfer is hand-rolled and corrupts | Uses the official runtime proxy with chunking, Range resume, and optional SHA-256 verification against an expected digest |
 
 Verified against real Google, not just a mock: a Tesla T4 runtime was created,
 `torch.cuda.is_available()` returned `True`, kernel state survived a service
@@ -123,7 +123,7 @@ support dynamic discovery.
 | `colab_execute` | Ensure runtime + session, run Python with persistent state |
 | `colab_reattach_execution` | Keep waiting for a running execution; safe after restarts |
 | `colab_upload_file` | Local transfer root → Colab, chunked |
-| `colab_download_file` | Colab → local transfer root, Range-resumed, SHA-256 |
+| `colab_download_file` | Colab → local transfer root, Range-resumed, optional SHA-256 check |
 | `get_subscription` | Colab tier |
 | `list_runtime_specs` | Eligible specs only (variant, accelerator, shape) |
 | `list_runtimes` / `get_runtime` | Inventory and connection info |

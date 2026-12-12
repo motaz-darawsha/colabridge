@@ -39,14 +39,16 @@ reach it.
 
 ## 3. Authorize Google
 
-With a public HTTPS URL:
+With a public HTTPS URL, run the authorization helper **inside** the container.
+The admin endpoint only accepts loopback peers, and a published Docker port is
+not loopback from the host's point of view:
 
 ```bash
-docker compose exec colabridge node -e "console.log(process.env.GOOGLE_CLIENT_ID)"
-# then use the admin endpoint from the host:
-curl -s -X POST http://127.0.0.1:8787/admin/google/authorize \
-  -H "authorization: Bearer $ADMIN_TOKEN" | jq -r .url
+docker compose exec colabridge node scripts/google-authorize.js
 ```
+
+Open the printed URL as the Colab-owning account. The callback reaches the
+container through the public URL.
 
 Without one, run the loopback helper on your laptop and add
 `GOOGLE_REFRESH_TOKEN` to `.env`, then `docker compose up -d` again.

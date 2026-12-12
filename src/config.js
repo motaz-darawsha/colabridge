@@ -72,8 +72,14 @@ export function loadConfig(env = process.env) {
 
   // AUTH_BEARER_TOKENS is the neutral name; the MISTRAL_* names are kept so
   // existing deployments keep working after upgrading.
-  const authTokens = list(env.AUTH_BEARER_TOKENS || env.MISTRAL_BEARER_TOKENS || env.MISTRAL_BEARER_TOKEN)
-    .filter((t) => t.length >= 32);
+  const configuredAuthTokens = list(env.AUTH_BEARER_TOKENS || env.MISTRAL_BEARER_TOKENS || env.MISTRAL_BEARER_TOKEN);
+  const authTokens = configuredAuthTokens.filter((t) => t.length >= 32);
+  if (configuredAuthTokens.length !== authTokens.length) {
+    throw new Error('Every AUTH_BEARER_TOKENS value must be at least 32 characters');
+  }
+  if (!authTokens.length) {
+    throw new Error('Missing required environment variable: AUTH_BEARER_TOKENS');
+  }
 
   const configuredHosts = list(env.ALLOWED_HOSTS);
   const allowedHosts = configuredHosts.length

@@ -394,6 +394,15 @@ test('supports neutral auth env names and derives hosts from PUBLIC_BASE_URL', a
   assert.ok(config.allowedHosts.includes('colab.example.com'));
   assert.ok(config.allowedHosts.includes('localhost'));
   assert.equal(config.google.refreshToken, 'rt-config-test');
+
+  assert.throws(
+    () => loadConfig(baseEnv({ AUTH_BEARER_TOKENS: 'too-short', MISTRAL_BEARER_TOKENS: '' })),
+    /at least 32 characters/,
+  );
+  assert.throws(
+    () => loadConfig(baseEnv({ AUTH_BEARER_TOKENS: '', MISTRAL_BEARER_TOKENS: '' })),
+    /AUTH_BEARER_TOKENS/,
+  );
 });
 
 test('imports GOOGLE_REFRESH_TOKEN when the database is empty', async () => {

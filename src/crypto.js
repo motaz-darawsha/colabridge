@@ -36,6 +36,15 @@ export function encryptJson(key, value, aad = '') {
   return ['v1', iv.toString('base64url'), tag.toString('base64url'), ciphertext.toString('base64url')].join('.');
 }
 
+export function decryptJsonWithFallback(key, envelope, aad, legacyAad) {
+  try {
+    return decryptJson(key, envelope, aad);
+  } catch (error) {
+    if (!legacyAad || legacyAad === aad) throw error;
+    return decryptJson(key, envelope, legacyAad);
+  }
+}
+
 export function decryptJson(key, envelope, aad = '') {
   if (typeof envelope !== 'string') throw new Error('Invalid encrypted payload');
   const parts = envelope.split('.');

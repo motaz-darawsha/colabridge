@@ -43,8 +43,10 @@ docker compose logs --tail 50
   accepted; `AUTH_BEARER_TOKENS` is preferred. Old env files keep working.
 - **DB path.** Both `/etc/colabridge/colabridge.env` and the legacy
   `/etc/colab-mcp/colab-mcp.env` are discovered.
-- **Encrypted credentials.** A database written before the rename is decrypted
-  with the legacy AAD and re-encrypted with the current one on first read.
+- **Encrypted credentials.** Google tokens and cached runtime-proxy tokens
+  written before the rename are decrypted with the legacy AAD; Google tokens
+  are re-encrypted with the current AAD on first read. Runtime-proxy tokens are
+  short-lived and are replaced on the next refresh.
 - **Tool names.** The static list is stable within a major version. Removing a
   tool is a breaking change.
 

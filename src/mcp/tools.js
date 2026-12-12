@@ -435,16 +435,21 @@ export function buildMcpServer({ config, db, logger, manager, files, googleAuth,
     {
       title: 'Download file from Colab to VPS',
       description:
-        'Downloads a file from the Colab runtime into the gateway transfer root on the VPS using the official runtime proxy, with Range resume and SHA-256 verification. remote_path must start with an allowed prefix such as content/. local_path is relative to the transfer root.',
+        'Downloads a file from the Colab runtime into the transfer root using the official runtime proxy, with Range resume. Pass sha256 to verify the result; a mismatch deletes it and fails. remote_path must start with an allowed prefix such as content/. local_path is relative to the transfer root.',
       inputSchema: z.object({
         remote_path: z.string().min(1).describe('Runtime path without leading slash, e.g. content/result.csv'),
-        local_path: z.string().min(1).describe('Destination path relative to the VPS transfer root'),
+        local_path: z.string().min(1).describe('Destination path relative to the transfer root'),
         overwrite: z.boolean().optional().describe('Overwrite an existing destination'),
+        sha256: z
+          .string()
+          .regex(/^[a-f0-9]{64}$/i)
+          .optional()
+          .describe('Expected SHA-256 of the file. A mismatch deletes the download and fails.'),
         runtime: z.string().regex(/^runtimes\/[A-Za-z0-9_-]+$/).optional().describe('Defaults to the ensured runtime'),
       }),
       annotations: WRITE,
     },
-    async ({ remote_path, local_path, overwrite, runtime }) => {
+    async ({ remote_path, local_path, overwrite, sha256, runtime }) => {
       const runtimeName = runtime || (await manager.ensureRuntime({ correlationId: corr() })).runtime.name;
       return jsonToolResult(
         await files.download({
@@ -452,6 +457,7 @@ export function buildMcpServer({ config, db, logger, manager, files, googleAuth,
           remotePath: remote_path,
           localPath: local_path,
           overwrite: !!overwrite,
+          expectedSha256: sha256,
           correlationId: corr(),
         }),
       );

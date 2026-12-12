@@ -106,9 +106,10 @@
 | `remote_path` | string | يبدأ ببادئة مسموحة |
 | `local_path` | string | نسبي داخل `TRANSFER_ROOT` |
 | `overwrite` | boolean | يرفض الاستبدال افتراضيًا |
+| `sha256` | string | تجزئة متوقعة (64 حرفًا)؛ عدم التطابق يحذف الملف ويفشل |
 | `runtime` | string | اختياري |
 
-الملف الجزئي يُكتب `<name>.part` ولا يُعاد تسميته إلا بعد حساب التجزئة.
+الملف الجزئي يُكتب `<name>.part` ولا يُعاد تسميته إلا بعد حساب التجزئة والتحقق منها عند تمرير `sha256`.
 
 ---
 
@@ -152,6 +153,7 @@
 | `FILE_TOO_LARGE` | أكبر من `MAX_TRANSFER_BYTES` | قسّم الملف |
 | `FILE_EXISTS` | الهدف موجود | `overwrite: true` |
 | `FILE_TRANSFER_FAILED` | خطأ الوكيل | تحقق من `connectionInfo` وأعد المحاولة |
+| `CHECKSUM_MISMATCH` | البايتات لا تطابق `sha256` | أعد التنزيل؛ الملف حُذف |
 | `INVALID_ARGUMENT` | مدخل خاطئ | صحّح النداء |
 
 التخطيط الكامل في `src/errors.js`. النسخة الإنجليزية من هذه الصفحة:

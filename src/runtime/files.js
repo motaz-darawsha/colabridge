@@ -7,10 +7,13 @@ import { pipeline } from 'node:stream/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 import { PolicyError, UpstreamError, ValidationError } from '../errors.js';
-import { decryptJson } from '../crypto.js';
+import { decryptJsonWithFallback } from '../crypto.js';
 import { now } from '../db.js';
 
 const TOKEN_AAD = 'colabridge/runtime-proxy-token/v1';
+// Written by releases before the project was renamed. Reading it keeps cached
+// runtime connections alive across the upgrade.
+const LEGACY_TOKEN_AAD = 'colab-mcp/runtime-proxy-token/v1';
 const TOKEN_REFRESH_SKEW_MS = 5 * 60 * 1000;
 
 function normalizeRemotePath(input, allowedPrefixes) {
@@ -78,7 +81,12 @@ export class FileTransfer {
     if (!forceRefresh && row && row.expire_at > now() + TOKEN_REFRESH_SKEW_MS) {
       return {
         url: row.url,
-        token: decryptJson(this.config.encryptionKey, row.token_encrypted, TOKEN_AAD).token,
+        token: decryptJsonWithFallback(
+          this.config.encryptionKey,
+          row.token_encrypted,
+          TOKEN_AAD,
+          LEGACY_TOKEN_AAD,
+        ).token,
       };
     }
     return this.getConnectionInfo(runtimeName, { forceRefresh: true });
@@ -189,7 +197,7 @@ export class FileTransfer {
     };
   }
 
-  async download({ runtimeName, remotePath, localPath, overwrite = false, correlationId }) {
+  async download({ runtimeName, remotePath, localPath, overwrite = false, expectedSha256, correlationId }) {
     const remote = normalizeRemotePath(remotePath, this.config.allowedRemotePrefixes);
     const destination = resolveLocalPath(this.config.transferRoot, localPath, { mustExist: false });
     if (!overwrite && fs.existsSync(destination.absolute)) {
@@ -282,6 +290,13 @@ export class FileTransfer {
       throw new PolicyError('FILE_TOO_LARGE', 'Download exceeds MAX_TRANSFER_BYTES');
     }
     const hash = await hashFile(partPath);
+    if (expectedSha256 && hash !== expectedSha256.toLowerCase()) {
+      await fsp.rm(partPath, { force: true });
+      throw new PolicyError('CHECKSUM_MISMATCH', 'Downloaded file does not match the expected SHA-256', {
+        expected: expectedSha256.toLowerCase(),
+        actual: hash,
+      });
+    }
     await fsp.rename(partPath, destination.absolute);
     return {
       ok: true,
@@ -289,6 +304,7 @@ export class FileTransfer {
       local_path: destination.relative,
       bytes: stat.size,
       sha256: hash,
+      checksum_verified: Boolean(expectedSha256),
       attempts,
     };
   }

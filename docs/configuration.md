@@ -37,7 +37,7 @@ does not weaken bearer auth or the loopback rule for `/admin`.
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `AUTH_BEARER_TOKENS` | yes | Comma-separated, each ≥ 32 chars. Multiple values allow rotation without downtime |
+| `AUTH_BEARER_TOKENS` | yes | Comma-separated, each ≥ 32 chars; a shorter value fails startup. Multiple values allow rotation without downtime |
 | `MISTRAL_BEARER_TOKENS` / `MISTRAL_BEARER_TOKEN` | legacy | Accepted when `AUTH_BEARER_TOKENS` is empty |
 | `ADMIN_TOKEN` | yes | ≥ 32 chars, separate from client tokens |
 

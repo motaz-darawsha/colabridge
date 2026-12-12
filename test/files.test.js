@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { startMockColab } from './mock-upstream.js';
+import { decryptJson, encryptJson } from '../src/crypto.js';
 import { createGateway, initialize, callTool, toolJson } from './helpers.js';
 
 let mock;
@@ -124,6 +126,53 @@ test('downloads a file, verifies sha256, and refuses overwrite by default', asyn
     assert.equal(body.bytes, payload.length);
     assert.equal(body.sha256.length, 64);
     assert.deepEqual(fs.readFileSync(path.join(gateway.config.transferRoot, 'out/result.csv')), payload);
+
+    const expected = crypto.createHash('sha256').update(payload).digest('hex');
+    const verified = toolJson(
+      await callTool(gateway.url, 'colab_download_file', {
+        remote_path: 'content/result.csv',
+        local_path: 'out/result.csv',
+        overwrite: true,
+        sha256: expected,
+      }),
+    );
+    assert.equal(verified.checksum_verified, true);
+    assert.equal(verified.sha256, expected);
+
+    const mismatch = toolJson(
+      await callTool(gateway.url, 'colab_download_file', {
+        remote_path: 'content/result.csv',
+        local_path: 'out/corrupt.csv',
+        sha256: '0'.repeat(64),
+      }),
+    );
+    assert.equal(mismatch.error, 'CHECKSUM_MISMATCH');
+    assert.equal(fs.existsSync(path.join(gateway.config.transferRoot, 'out/corrupt.csv')), false);
+
+    // A cached runtime-proxy token from the old project name must still
+    // decrypt, otherwise uploads/downloads break after the rename.
+    const runtimeName = mock.state.runtimes[0].name;
+    const row = gateway.db
+      .prepare('SELECT token_encrypted FROM runtime_connection WHERE runtime_name = ?')
+      .get(runtimeName);
+    const legacyToken = decryptJson(
+      gateway.config.encryptionKey,
+      row.token_encrypted,
+      'colabridge/runtime-proxy-token/v1',
+    ).token;
+    gateway.db
+      .prepare('UPDATE runtime_connection SET token_encrypted = ? WHERE runtime_name = ?')
+      .run(
+        encryptJson(gateway.config.encryptionKey, { token: legacyToken }, 'colab-mcp/runtime-proxy-token/v1'),
+        runtimeName,
+      );
+    const legacyRead = toolJson(
+      await callTool(gateway.url, 'colab_download_file', {
+        remote_path: 'content/result.csv',
+        local_path: 'out/legacy.csv',
+      }),
+    );
+    assert.equal(legacyRead.ok, true);
 
     const again = toolJson(
       await callTool(gateway.url, 'colab_download_file', {

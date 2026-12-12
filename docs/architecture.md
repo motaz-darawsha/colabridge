@@ -118,7 +118,8 @@ Colab runtime proxy (file transfer)
 
 - Download: `GET {connectionInfo.url}/files/{path}`, raw bytes, `Range`
   supported. Writes to `<destination>.part`, resumes from its size, caps total
-  size, renames, returns SHA-256.
+  size, computes SHA-256 (and compares an optional expected digest), then
+  renames.
 - Upload: `PUT {connectionInfo.url}/api/contents/{path}` with
   `{type:"file",format:"base64",content}`; chunks are numbered `1..N` with
   `-1` on the last chunk; a single-chunk file omits `chunk`. Parent directories

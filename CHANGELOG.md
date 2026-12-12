@@ -26,6 +26,16 @@ All notable changes are documented here. The format follows
 - `delete_runtime` returns `{deleted:true}` even when the upstream result is an
   empty object.
 - The systemd unit uses `/usr/bin/env node` instead of a hardcoded binary path.
+- Cached runtime-proxy tokens written before the rename decrypt with the legacy
+  AAD, so file transfer keeps working across an upgrade.
+- Bearer tokens shorter than 32 characters fail startup instead of being
+  silently discarded (which produced unexplained 401s).
+- `colab_download_file` accepts an expected `sha256`, deletes the file on a
+  mismatch, and reports `checksum_verified`.
+- The Docker authorization flow runs the helper inside the container, where the
+  admin endpoint sees a loopback peer.
+- `.env.example` defaults `REQUIRE_HTTPS=true`; localhost/private-IP users opt
+  out explicitly.
 
 ## [1.0.0] - 2026-12-12
 

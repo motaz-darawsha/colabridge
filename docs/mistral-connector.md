@@ -111,7 +111,7 @@ lines in the latter case. `scripts/smoke-mcp.js` does both.
 > Run this training script. If it returns `status=running`, call
 > `colab_reattach_execution` with the returned `executionId` until it finishes.
 
-> Upload `data.csv` from the transfer root and print its SHA-256 after upload.
+> Upload `data.csv` from the transfer root and print its byte count and chunk count.
 
 ## What clients should know
 

@@ -2,11 +2,12 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { randomUUID } from 'node:crypto';
 
 import { AppError, ConflictError, PolicyError, UpstreamError, ValidationError, isRetryableCode } from '../errors.js';
-import { decryptJson, encryptJson, sha256, uuid } from '../crypto.js';
+import { decryptJsonWithFallback, encryptJson, sha256, uuid } from '../crypto.js';
 import { now, withTransaction } from '../db.js';
 import { parseToolResult, asArray, resourceName } from '../upstream/parse.js';
 
 const TOKEN_AAD = 'colabridge/runtime-proxy-token/v1';
+const LEGACY_TOKEN_AAD = 'colab-mcp/runtime-proxy-token/v1';
 const EXECUTION_MAX_WAIT_MS = 600000;
 
 function isGpu(runtime) {
@@ -854,7 +855,12 @@ export class RuntimeManager {
       if (row && row.expire_at > now() + 5 * 60 * 1000) {
         return {
           url: row.url,
-          token: decryptJson(this.config.encryptionKey, row.token_encrypted, TOKEN_AAD).token,
+          token: decryptJsonWithFallback(
+            this.config.encryptionKey,
+            row.token_encrypted,
+            TOKEN_AAD,
+            LEGACY_TOKEN_AAD,
+          ).token,
           expireAt: row.expire_at,
         };
       }

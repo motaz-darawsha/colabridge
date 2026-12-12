@@ -127,17 +127,20 @@ Returns byte count, chunk count and the resolved paths.
 
 ### `colab_download_file`
 
-Downloads from the runtime into `TRANSFER_ROOT` with Range resume and SHA-256.
+Downloads from the runtime into `TRANSFER_ROOT` with Range resume. The SHA-256
+is always returned; pass `sha256` to verify it.
 
 | Input | Type | Notes |
 | --- | --- | --- |
 | `remote_path` | string | Must start with an allowed prefix |
 | `local_path` | string | Relative to `TRANSFER_ROOT` |
 | `overwrite` | boolean | Refuse to clobber by default |
+| `sha256` | hex string | Expected 64-character digest; mismatch fails with `CHECKSUM_MISMATCH` and deletes the file |
 | `runtime` | string | Optional |
 
 A partial file is written as `<name>.part` and renamed only after the hash is
-computed. Retrying resumes from the existing `.part` size.
+computed and, when supplied, verified. The result includes `sha256` and
+`checksum_verified`. Retrying resumes from the existing `.part` size.
 
 ---
 
@@ -184,6 +187,7 @@ destructive, opt-in, and never called automatically.
 | `FILE_TOO_LARGE` | Over `MAX_TRANSFER_BYTES` | Split the file |
 | `FILE_EXISTS` | Destination exists | Pass `overwrite: true` |
 | `FILE_TRANSFER_FAILED` | Proxy error | Check `connectionInfo`, retry |
+| `CHECKSUM_MISMATCH` | Downloaded bytes do not match `sha256` | Re-download; the file was deleted |
 | `INVALID_ARGUMENT` | Bad input | Fix the call |
 
 Full mapping lives in `src/errors.js`.

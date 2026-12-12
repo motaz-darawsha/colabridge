@@ -34,7 +34,7 @@ proxy-token rejection.
 | Health, rate limit, Origin, body-size limits | 4 | pass |
 | OAuth PKCE/state, encrypted storage, single-flight refresh, `invalid_grant`, missing refresh token, re-consent, revoke, unconfigured | 8 | pass |
 | `GOOGLE_REFRESH_TOKEN` import, neutral env names, host derivation | 2 | pass |
-| Upload small/chunked, path traversal, download + SHA-256, overwrite, Range resume, proxy-token refresh, size cap | 7 | pass |
+| Upload small/chunked, path traversal, download + checksum verification, overwrite, Range resume, proxy-token refresh, legacy AAD, size cap | 7 | pass |
 | Restart reuses runtime/session, running execution survives restart, create requestId resume, missing runtime detection | 4 | pass |
 | Low-level tool flow: create/get/list runtime, session, execute, delete | 1 | pass |
 
