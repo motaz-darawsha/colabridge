@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
 # ---- dependencies -----------------------------------------------------------
-FROM node:24-alpine AS deps
+FROM node:25-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 
 # ---- runtime ----------------------------------------------------------------
-FROM node:24-alpine AS runtime
+FROM node:25-alpine AS runtime
 LABEL org.opencontainers.image.title="Colabridge"
 LABEL org.opencontainers.image.description="Self-hosted MCP gateway for Google Colab"
 LABEL org.opencontainers.image.source="https://github.com/motaz-darawsha/colabridge"
